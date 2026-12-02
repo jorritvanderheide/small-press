@@ -287,7 +287,15 @@ let
               exit 0
             fi
 
+            # Fetched first, so a forge that names the commit and then can't
+            # give it is tried again too, and only a build that fails is a
+            # commit that doesn't build. fetchTree evaluates nothing of
+            # the flake, and asks no registry.
             flake="git+$REPOSITORY?ref=refs/heads/$BRANCH&rev=$rev"
+            if ! FLAKE=$flake nix eval --impure --raw --expr '(builtins.fetchTree (builtins.getEnv "FLAKE")).rev' >/dev/null; then
+              echo "Couldn't fetch $rev from $REPOSITORY; trying again later."
+              exit 0
+            fi
             if ! nix build "$flake#site" --out-link site || ! nix build "$flake#program" --out-link program; then
               echo "$rev" > failed
               echo "$rev doesn't build; the site that was there stays."

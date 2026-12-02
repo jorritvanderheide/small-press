@@ -369,7 +369,9 @@ the site's `program` option.
   One that publishes starts those in `deploy.onSuccess`, such as a report
   to a status page.
 - **A forge that doesn't answer** is asked again at the next look, without a
-  failure.
+  failure: when it can't say what the newest commit is, and when it can't give
+  it. The deploy fetches the commit before it builds it, so only a build that
+  fails counts as one.
 - **The host's configuration only changes with the module.** Posts,
   templates and the Go code, the library's included, all come with the
   site's build, which pins the library in its `go.mod`; only a change to
@@ -408,10 +410,11 @@ describes.
   and no failed receiver before the first deploy, a first commit, the
   receiver's link and socket once there is a program, the build's redirect
   and 403, a deploy with nothing new that does nothing, a commit that
-  doesn't build and fails once, one that builds again, and a second site
-  beside the first, as its own user. Building a real flake there would need nixpkgs and Go
-  without the network, so the sites in it are a stand-in (`nix/test/`) that
-  writes what the real build does.
+  doesn't build and fails once, one that builds again, one that can't be
+  fetched at first, and a second site beside the first, as its own user.
+  Building a real flake there would need nixpkgs and Go without the network,
+  so the sites in it are a stand-in (`nix/test/`) that writes what the real build
+  does.
 - **site** serves the example site, built outside the VM and linked where a
   deploy would put it, as a reader gets
   it: its pages, headers and caching, the crawlers' 403 and redirects, the

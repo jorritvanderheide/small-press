@@ -5,6 +5,12 @@ version, which a site pins in its `go.mod`; changes collect under Unreleased
 until the next one. Before 1.0.0 there is no stable API: a release may break
 a site's pages, and says so here.
 
+## Unreleased
+
+- The deploy tries a commit again when the forge couldn't give it. It took a
+  fetch that failed for a commit that doesn't build, and never tried it
+  again. It reaches a host when its small-press input is updated.
+
 ## 0.1.4
 
 - A text's GFM task lists, `- [ ]` and `- [x]`, show their boxes, as

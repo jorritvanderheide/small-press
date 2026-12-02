@@ -5,7 +5,8 @@
 # network, so the sites in it are a stand-in (test/) that writes what the
 # real build does: a receiver that waits for the first deploy, a first
 # deploy, one with nothing new, a commit that doesn't build, one that does
-# again, and a second site beside the first.
+# again, one that can't be fetched at first, and a second site beside the
+# first.
 #
 # site: the example site, built here, as nginx serves it to a reader, and its
 # real receiver, which commits a post it takes to a repository on the VM.
@@ -205,11 +206,28 @@ pkgs.testers.runNixOSTest {
         assert "second" in get(deploy, "/")
         deploy.succeed("systemctl is-active small-press-blog-receiver.socket")
 
+    with subtest("a commit that can't be fetched is tried again, without a failure"):
+        # The forge names the commit, and then can't give it: one of its
+        # files is gone from the repository, and comes back.
+        # systemd allows five starts in ten seconds, where a host's looks are
+        # minutes apart.
+        deploy.succeed("systemctl reset-failed small-press-blog-deploy.service")
+        commit("third")
+        blob = deploy.succeed("git -C /tmp/blog rev-parse HEAD:page.txt").strip()
+        path = f"/srv/blog.git/objects/{blob[:2]}/{blob[2:]}"
+        deploy.succeed(f"mv {path} /tmp/blob")
+        deploy.succeed("systemctl start small-press-blog-deploy.service")
+        deploy.fail("test -e /tmp/deploy-failed")
+        assert "second" in get(deploy, "/")
+        deploy.succeed(f"mv /tmp/blob {path}")
+        deploy.succeed("systemctl start small-press-blog-deploy.service")
+        assert "third" in get(deploy, "/")
+
     with subtest("a second site deploys from its own repository, as its own user"):
         commit("other", name="other")
         deploy.succeed("systemctl start small-press-other-deploy.service")
         assert "other" in get(deploy, "/", host="other.test")
-        assert "second" in get(deploy, "/")
+        assert "third" in get(deploy, "/")
         assert "micropub" not in get(deploy, "/", "-D -", "-o /dev/null", host="other.test")
         owner = deploy.succeed("stat -c %U /var/lib/small-press-other/deployed").strip()
         assert owner == "small-press-other", owner
