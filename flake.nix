@@ -1,7 +1,7 @@
 {
   description = "small-press: a site from a folder of Markdown, with posts from In the Open";
 
-  inputs.nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+  inputs.nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
 
   outputs =
     { self, nixpkgs }:
